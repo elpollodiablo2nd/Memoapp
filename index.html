@@ -384,6 +384,13 @@ footer a { color: var(--m-orange); }
     var Badge = isNative ? getPlugin("Badge") : null;
     var App = isNative ? getPlugin("App") : null;
 
+    function pcall(plugin, method) {
+        if (!plugin || typeof plugin[method] !== "function") return Promise.resolve(null);
+        var rest = Array.prototype.slice.call(arguments, 2);
+        try { return Promise.resolve(plugin[method].apply(plugin, rest)); }
+        catch (e) { return Promise.reject(e); }
+    }
+
     var items = load();
     var webTimers = {};
 
@@ -574,8 +581,8 @@ footer a { color: var(--m-orange); }
     function scheduleReminder(item) {
         if (isNative && LocalNotifications) {
             var nid = notifId(item.id);
-            LocalNotifications.cancel({ notifications: [{ id: nid }] }).catch(function () {}).finally(function () {
-                LocalNotifications.schedule({
+            pcall(LocalNotifications, "cancel", { notifications: [{ id: nid }] }).catch(function () {}).then(function () {
+                pcall(LocalNotifications, "schedule", {
                     notifications: [{
                         id: nid,
                         title: "Memoapp reminder",
@@ -595,7 +602,7 @@ footer a { color: var(--m-orange); }
 
     function cancelNativeReminder(item) {
         if (isNative && LocalNotifications) {
-            LocalNotifications.cancel({ notifications: [{ id: notifId(item.id) }] }).catch(function () {});
+            pcall(LocalNotifications, "cancel", { notifications: [{ id: notifId(item.id) }] }).catch(function () {});
         }
     }
 
@@ -634,9 +641,11 @@ footer a { color: var(--m-orange); }
             }
         });
         save();
-        LocalNotifications.getScheduled().then(function (res) {
-            var stale = (res.notifications || []).filter(function (n) { return wanted[n.id] !== true; });
-            if (stale.length) LocalNotifications.cancel({ notifications: stale.map(function (n) { return { id: n.id }; }) }).catch(function () {});
+        var getter = LocalNotifications.getPending ? "getPending" : "getScheduled";
+        pcall(LocalNotifications, getter).then(function (res) {
+            var pending = (res && res.notifications) || [];
+            var stale = pending.filter(function (n) { return wanted[n.id] !== true; });
+            if (stale.length) pcall(LocalNotifications, "cancel", { notifications: stale.map(function (n) { return { id: n.id }; }) }).catch(function () {});
             render();
         }).catch(function () { render(); });
     }
@@ -645,10 +654,10 @@ footer a { color: var(--m-orange); }
         var open = openCount();
         document.title = open > 0 ? "(" + open + ") Memoapp" : "Memoapp";
         if (isNative && Badge) {
-            Badge.isSupported().then(function (s) {
-                if (!s.isSupported) return;
-                if (open > 0) return Badge.set({ count: open });
-                return Badge.clear();
+            pcall(Badge, "isSupported").then(function (s) {
+                if (!s || !s.isSupported) return;
+                if (open > 0) return pcall(Badge, "set", { count: open });
+                return pcall(Badge, "clear");
             }).catch(function () {});
         }
     }
@@ -667,10 +676,10 @@ footer a { color: var(--m-orange); }
     });
 
     if (isNative && LocalNotifications) {
-        LocalNotifications.requestPermissions().catch(function () {});
+        pcall(LocalNotifications, "requestPermissions").catch(function () {});
         if (App) {
-            App.addListener("resume", rescheduleAll);
-            App.addListener("appStateChange", function (state) { if (state.isActive) rescheduleAll(); });
+            pcall(App, "addListener", "resume", rescheduleAll);
+            pcall(App, "addListener", "appStateChange", function (state) { if (state.isActive) rescheduleAll(); });
         }
     } else if (window.Notification && Notification.permission === "default") {
         Notification.requestPermission();
