@@ -101,10 +101,12 @@ def write_vector(path):
              '    android:width="108dp"',
              '    android:height="108dp"',
              '    android:viewportWidth="108"',
-             '    android:viewportHeight="108">']
+             '    android:viewportHeight="108">',
+             '    <group android:scaleX="%s" android:scaleY="%s">' % (scale, scale)]
     for color, rects in rects_by_color().items():
         d = " ".join("M%d,%dh1v1h-1z" % (c, r) for c, r in rects)
-        parts.append('    <path android:pathData="%s" android:fillColor="%s"/>' % (d, color))
+        parts.append('        <path android:pathData="%s" android:fillColor="%s"/>' % (d, color))
+    parts.append('    </group>')
     parts.append("</vector>")
     with open(path, "w") as f:
         f.write("\n".join(parts) + "\n")

@@ -369,10 +369,19 @@ footer a { color: var(--m-orange); }
     });
 
     var STORE_KEY = "memoapp.items.v1";
-    var isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-    var LocalNotifications = isNative ? window.Capacitor.registerPlugin("LocalNotifications") : null;
-    var Badge = isNative ? window.Capacitor.registerPlugin("Badge") : null;
-    var App = isNative ? window.Capacitor.registerPlugin("App") : null;
+    var Cap = window.Capacitor || null;
+    var isNative = !!(Cap && Cap.Plugins) || !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+    function getPlugin(name) {
+        if (!Cap) return null;
+        try {
+            if (typeof Cap.registerPlugin === "function") return Cap.registerPlugin(name);
+        } catch (e) {}
+        if (Cap.Plugins && Cap.Plugins[name]) return Cap.Plugins[name];
+        return null;
+    }
+    var LocalNotifications = isNative ? getPlugin("LocalNotifications") : null;
+    var Badge = isNative ? getPlugin("Badge") : null;
+    var App = isNative ? getPlugin("App") : null;
 
     var items = load();
     var webTimers = {};
