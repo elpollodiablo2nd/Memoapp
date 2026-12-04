@@ -7,4 +7,6 @@ cp index.html www/index.html
 cp chonck.svg www/chonck.svg
 cp notepad.svg www/notepad.svg
 cp fonts/*.woff2 www/fonts/
-echo "www/ synced"
+SHORT=$(git rev-parse --short HEAD 2>/dev/null || echo dev)
+sed -i "s/__BUILD__/$SHORT/" www/index.html
+echo "www/ synced (build $SHORT)"

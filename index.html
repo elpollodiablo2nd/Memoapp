@@ -352,7 +352,7 @@ footer a { color: var(--m-orange); }
 
     <div class="feedback" id="feedback"></div>
 </main>
-<footer>coded with <img class="chonck" src="chonck.svg" alt="Le chonck pixel sprite"> <b>Le chonck</b> from <a href="https://mistral.ai">Mistral AI</a></footer>
+<footer>coded with <img class="chonck" src="chonck.svg" alt="Le chonck pixel sprite"> <b>Le chonck</b> from <a href="https://mistral.ai">Mistral AI</a> <span id="build" style="opacity:0.6"></span></footer>
 
 <script>
 (function () {
@@ -369,6 +369,7 @@ footer a { color: var(--m-orange); }
     });
 
     var STORE_KEY = "memoapp.items.v1";
+    var BUILD = "__BUILD__";
     var Cap = window.Capacitor || null;
     var isNative = !!(Cap && Cap.Plugins) || !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
     function getPlugin(name) {
@@ -675,6 +676,8 @@ footer a { color: var(--m-orange); }
         Notification.requestPermission();
     }
 
+    var buildEl = document.getElementById("build");
+    if (buildEl) buildEl.textContent = "build " + BUILD;
     render();
     rescheduleAll();
 })();

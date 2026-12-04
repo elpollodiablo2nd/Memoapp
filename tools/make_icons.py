@@ -26,7 +26,7 @@ CHECK = [(5, 8), (5, 9), (6, 9), (6, 10), (7, 10), (7, 11), (8, 11), (8, 12),
 SHADOW = [(c + 1, r + 1) for c, r in CHECK]     # red
 
 LAYERS = [
-    (PAGE, CREAM), (LINE1, AMBER), (LINE2, ORANGE),
+    (PAGE, ORANGE), (LINE1, CREAM), (LINE2, AMBER),
     (SHADOW, RED), (CHECK, YELLOW), (BORDER, INK),
 ]
 
