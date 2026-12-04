@@ -1,0 +1,27 @@
+{
+  "name": "github__elpollodiablo2nd__memoapp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elpollodiablo2nd/Memoapp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/elpollodiablo2nd/Memoapp/issues"
+  },
+  "homepage": "https://github.com/elpollodiablo2nd/Memoapp#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capawesome/capacitor-badge": "^8.0.4"
+  }
+}

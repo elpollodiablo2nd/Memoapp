@@ -1,0 +1,19 @@
+{
+  "appId": "com.elpollodiablo.memoapp",
+  "appName": "Memoapp",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_memo",
+      "sound": "memo_alarm"
+    },
+    "Badge": {
+      "persist": true,
+      "autoClear": false
+    }
+  }
+}
