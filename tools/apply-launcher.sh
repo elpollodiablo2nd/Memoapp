@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 RES=android/app/src/main/res
+SHORT=$(git rev-parse --short HEAD 2>/dev/null || echo dev)
 # GOTCHA: Capacitor's template ships its own robot vector in drawable-v24/, which SHADOWS
 # drawable/ on API 24+ — write the custom vector to BOTH.
 mkdir -p "$RES/drawable" "$RES/drawable-v24" "$RES/mipmap-anydpi-v26" "$RES/raw"
@@ -26,7 +27,9 @@ cp tools/launcher/ic_stat_memo.xml "$RES/drawable/ic_stat_memo.xml"
 cp tools/alarm/memo_alarm.wav "$RES/raw/memo_alarm.wav"
 # Notification + exact-alarm permissions (Android 13+ / 12+).
 python3 - <<'PY'
-import io
+import io, subprocess
+
+# 1. manifest permissions
 p = "android/app/src/main/AndroidManifest.xml"
 s = io.open(p, encoding="utf-8").read()
 perms = [
@@ -38,5 +41,35 @@ for perm in perms:
     if perm not in s:
         s = s.replace("<application", perm + "\n    <application", 1)
 io.open(p, "w", encoding="utf-8").write(s)
+
+# 2. build id string (git short sha) so MainActivity can detect app updates
+build_id = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"]).decode().strip()
+sp = "android/app/src/main/res/values/strings.xml"
+s = io.open(sp, encoding="utf-8").read()
+if '<string name="build_id">' in s:
+    import re
+    s = re.sub(r'<string name="build_id">[^<]*</string>', '<string name="build_id">%s</string>' % build_id, s)
+else:
+    s = s.replace("</resources>", '    <string name="build_id">%s</string>\n</resources>' % build_id)
+io.open(sp, "w", encoding="utf-8").write(s)
+
+# 3. MainActivity: clear the WebView cache when the build id changes, so an
+#    in-place APK update can never serve a stale cached index.html again.
+mp = "android/app/src/main/java/com/elpollodiablo/memoapp/MainActivity.java"
+s = io.open(mp, encoding="utf-8").read()
+if "clearWebViewCacheOnBuildChange" not in s:
+    s = s.replace("import com.getcapacitor.BridgeActivity;",
+                  "import com.getcapacitor.BridgeActivity;\nimport android.content.SharedPreferences;\nimport android.webkit.WebView;")
+    s = s.replace("        EdgeToEdge.enable(this);\n    }",
+                  "        EdgeToEdge.enable(this);\n        clearWebViewCacheOnBuildChange();\n    }\n\n"
+                  "    private void clearWebViewCacheOnBuildChange() {\n"
+                  "        SharedPreferences prefs = getSharedPreferences(\"memoapp\", MODE_PRIVATE);\n"
+                  "        String buildId = getString(R.string.build_id);\n"
+                  "        if (!buildId.equals(prefs.getString(\"build_id\", \"\"))) {\n"
+                  "            WebView wv = getBridge() != null ? getBridge().getWebView() : null;\n"
+                  "            if (wv != null) wv.clearCache(true);\n"
+                  "            prefs.edit().putString(\"build_id\", buildId).apply();\n"
+                  "        }\n    }")
+    io.open(mp, "w", encoding="utf-8").write(s)
 PY
-echo "launcher icon + app_name + notification assets applied"
+echo "launcher icon + app_name + notification assets + cache-bust applied (build $SHORT)"
