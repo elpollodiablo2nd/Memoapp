@@ -13,7 +13,7 @@ A retro pixel-styled memo app (Mistral Pixel UI) shipped as an Android APK.
 
 ## Download
 
-- Debug APK: [`Memoapp-debug.apk`](Memoapp-debug.apk) (debug-signed, for testing — not for Play Store distribution).
+- Debug APK: [`Le-memo-debug.apk`](Le-memo-debug.apk) (debug-signed, for testing — not for Play Store distribution).
 
 ## Layout
 
@@ -33,7 +33,7 @@ npx cap add android
 bash tools/apply-launcher.sh
 npx cap sync android
 cd android && JAVA_HOME=/path/to/jdk21 ANDROID_HOME=/path/to/sdk ./gradlew assembleDebug
-cp android/app/build/outputs/apk/debug/app-debug.apk Memoapp-debug.apk
+cp android/app/build/outputs/apk/debug/app-debug.apk Le-memo-debug.apk
 ```
 
 Requires JDK 21, Android SDK (`platforms;android-36`, `build-tools;36.0.0`, `platform-tools`), Node 24+ for the Capacitor 9 CLI.
