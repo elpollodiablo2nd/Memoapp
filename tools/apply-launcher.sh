@@ -22,6 +22,8 @@ done
 # Background color: edit Capacitor's own file — adding values/colors.xml would be a duplicate resource.
 sed -i 's|<color name="ic_launcher_background">[^<]*</color>|<color name="ic_launcher_background">#150C24</color>|' "$RES/values/ic_launcher_background.xml"
 sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Le memo</string>|' "$RES/values/strings.xml"
+# the launcher icon text uses the ACTIVITY label -> title_activity_main; keep it in sync
+sed -i 's|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">Le memo</string>|' "$RES/values/strings.xml"
 # Status-bar icon + alarm sound for local notifications.
 cp tools/launcher/ic_stat_memo.xml "$RES/drawable/ic_stat_memo.xml"
 cp tools/alarm/memo_alarm.wav "$RES/raw/memo_alarm.wav"
