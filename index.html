@@ -659,9 +659,9 @@ footer a { color: var(--m-orange); }
         var badgeEl = document.getElementById("badge-state");
         if (isNative && Badge) {
             pcall(Badge, "isSupported").then(function (s) {
-                if (!s || !s.isSupported) { if (badgeEl) badgeEl.textContent = "icon: n/a"; return; }
-                if (badgeEl) badgeEl.textContent = "icon: " + open;
-                if (open > 0) return pcall(Badge, "set", { count: open });
+                var supported = !!(s && s.isSupported);
+                if (badgeEl) badgeEl.textContent = "icon: " + (supported ? open : "n/a");
+                if (open > 0 && supported) return pcall(Badge, "set", { count: open });
                 pcall(Badge, "clear").catch(function () {});
                 return pcall(Badge, "set", { count: 0 });
             }).catch(function () { if (badgeEl) badgeEl.textContent = "icon: err"; });
@@ -674,7 +674,7 @@ footer a { color: var(--m-orange); }
                 pcall(LocalNotifications, "schedule", {
                     notifications: [{
                         id: BADGE_NOTIF_ID,
-                        title: "Memoapp",
+                        title: "Le memo",
                         body: open + " open memo" + (open === 1 ? "" : "s"),
                         ongoing: true,
                         autoCancel: false,
@@ -688,6 +688,7 @@ footer a { color: var(--m-orange); }
                 pcall(LocalNotifications, "cancel", { notifications: [{ id: BADGE_NOTIF_ID }] }).catch(function () {});
                 pcall(LocalNotifications, "removeDeliveredNotifications", { notifications: [{ id: BADGE_NOTIF_ID }] }).catch(function () {});
                 pcall(LocalNotifications, "removeDeliveredNotificationsById", { ids: [BADGE_NOTIF_ID] }).catch(function () {});
+                pcall(LocalNotifications, "removeAllDeliveredNotifications").catch(function () {});
             }
         }
     }
