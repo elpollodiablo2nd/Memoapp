@@ -1,6 +1,6 @@
 {
   "appId": "com.elpollodiablo.memoapp",
-  "appName": "Memoapp",
+  "appName": "Le memo",
   "webDir": "www",
   "bundledWebRuntime": false,
   "plugins": {
