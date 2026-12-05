@@ -57,7 +57,7 @@ io.open(sp, "w", encoding="utf-8").write(s)
 
 # 3. MainActivity: clear the WebView cache when the build id changes, so an
 #    in-place APK update can never serve a stale cached index.html again.
-mp = "android/app/src/main/java/com/elpollodiablo/memoapp/MainActivity.java"
+mp = "android/app/src/main/java/com/elpollodiablo/lememo/MainActivity.java"
 s = io.open(mp, encoding="utf-8").read()
 if "clearWebViewCacheOnBuildChange" not in s:
     s = s.replace("import com.getcapacitor.BridgeActivity;",

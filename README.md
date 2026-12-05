@@ -19,7 +19,7 @@ A retro pixel-styled memo app (Mistral Pixel UI) shipped as an Android APK.
 
 - `index.html` — the web app (single source of truth).
 - `chonck.svg` — Le chonck credit sprite.
-- `capacitor.config.json` — Capacitor config (app id `com.elpollodiablo.memoapp`, LocalNotifications sound `memo_alarm`, badge plugin).
+- `capacitor.config.json` — Capacitor config (app id `com.elpollodiablo.lememo`, LocalNotifications sound `memo_alarm`, badge plugin).
 - `tools/sync-www.sh` — copies the web app into `www/` for Capacitor.
 - `tools/apply-launcher.sh` — applies launcher icon, app name, status-bar icon, alarm sound and notification permissions to the generated `android/` project.
 - `tools/make_icons.py` / `tools/make_alarm.py` — regenerate launcher PNGs and the alarm WAV.

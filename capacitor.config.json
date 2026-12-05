@@ -1,5 +1,5 @@
 {
-  "appId": "com.elpollodiablo.memoapp",
+  "appId": "com.elpollodiablo.lememo",
   "appName": "Le memo",
   "webDir": "www",
   "bundledWebRuntime": false,
