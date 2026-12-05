@@ -351,7 +351,7 @@ footer a { color: var(--m-orange); }
 
     <div class="feedback" id="feedback"></div>
 </main>
-<footer>coded with <img class="chonck" src="chonck.svg" alt="Le chonck pixel sprite"> <b>Le chonck</b> from <a href="https://mistral.ai">Mistral AI</a> <span id="build" style="opacity:0.6"></span></footer>
+<footer>coded with <img class="chonck" src="chonck.svg" alt="Le chonck pixel sprite"> <b>Le chonck</b> from <a href="https://mistral.ai">Mistral AI</a> <span id="build" style="opacity:0.6"></span> <span id="badge-state" style="opacity:0.6"></span></footer>
 
 <script>
 (function () {
@@ -647,15 +647,40 @@ footer a { color: var(--m-orange); }
         }).catch(function () { render(); });
     }
 
+    var BADGE_NOTIF_ID = 987654;
     function updateBadge() {
         var open = openCount();
         document.title = open > 0 ? "(" + open + ") Memoapp" : "Memoapp";
+        var badgeEl = document.getElementById("badge-state");
         if (isNative && Badge) {
             pcall(Badge, "isSupported").then(function (s) {
-                if (!s || !s.isSupported) return;
+                if (!s || !s.isSupported) { if (badgeEl) badgeEl.textContent = "icon: n/a"; return; }
+                if (badgeEl) badgeEl.textContent = "icon: " + open;
                 if (open > 0) return pcall(Badge, "set", { count: open });
                 return pcall(Badge, "clear");
-            }).catch(function () {});
+            }).catch(function () { if (badgeEl) badgeEl.textContent = "icon: err"; });
+        } else if (badgeEl && isNative) {
+            badgeEl.textContent = "icon: off";
+        }
+        if (isNative && LocalNotifications) {
+            pcall(LocalNotifications, "createChannel", { id: "badge", name: "Open memos counter", importance: 2, visibility: 1 }).catch(function () {});
+            if (open > 0) {
+                pcall(LocalNotifications, "schedule", {
+                    notifications: [{
+                        id: BADGE_NOTIF_ID,
+                        title: "Memoapp",
+                        body: open + " open memo" + (open === 1 ? "" : "s"),
+                        ongoing: true,
+                        autoCancel: false,
+                        channelId: "badge",
+                        badge: open,
+                        smallIcon: "ic_stat_memo",
+                        extra: { badgeCounter: true }
+                    }]
+                }).catch(function () {});
+            } else {
+                pcall(LocalNotifications, "cancel", { notifications: [{ id: BADGE_NOTIF_ID }] }).catch(function () {});
+            }
         }
     }
 
