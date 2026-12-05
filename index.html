@@ -686,7 +686,8 @@ footer a { color: var(--m-orange); }
                 }).catch(function () {});
             } else {
                 pcall(LocalNotifications, "cancel", { notifications: [{ id: BADGE_NOTIF_ID }] }).catch(function () {});
-                pcall(LocalNotifications, "removeDeliveredNotifications", { ids: [BADGE_NOTIF_ID] }).catch(function () {});
+                pcall(LocalNotifications, "removeDeliveredNotifications", { notifications: [{ id: BADGE_NOTIF_ID }] }).catch(function () {});
+                pcall(LocalNotifications, "removeDeliveredNotificationsById", { ids: [BADGE_NOTIF_ID] }).catch(function () {});
             }
         }
     }
